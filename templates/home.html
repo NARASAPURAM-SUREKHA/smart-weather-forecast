@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Dashboard | Smart Weather{% endblock %}
+{% block content %}
+<section class="hero-section">
+  <div class="container">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="pulse-dot"></span> YOUR WEATHER, IN REAL TIME</div>
+      <h1>Every forecast.<br><span>One clear view.</span></h1>
+      <p class="hero-subtitle">Explore the weather around you and anywhere in the world.</p>
+    </div>
+    <div class="search-wrap">
+      <form id="searchForm" class="search-form" autocomplete="off">
+        {% csrf_token %}
+        <i class="bi bi-search search-icon"></i>
+        {{ form.city }}
+        <div id="suggestions" class="suggestions-list"></div>
+        <button class="btn-search" type="submit"><span class="search-label">Search</span><i class="bi bi-arrow-right"></i></button>
+      </form>
+      <button class="location-button" id="locationButton" type="button"><i class="bi bi-crosshair"></i> Use my location</button>
+    </div>
+    <div id="errorBanner" class="alert alert-danger d-none mt-3" role="alert"></div>
+    <div id="loadingState" class="loading-state d-none"><span class="spinner-border spinner-border-sm"></span> Gathering your forecast…</div>
+  </div>
+</section>
+
+<section class="dashboard-section container">
+  <div id="weatherDashboard" class="d-none">
+    <div class="section-heading">
+      <div><div class="eyebrow muted-eyebrow">CURRENT CONDITIONS</div><h2 id="locationName">—</h2><p id="updatedAt" class="muted-text mb-0">—</p></div>
+      <button id="favoriteButton" class="favorite-button" type="button"><i class="bi bi-heart"></i><span>Save city</span></button>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="current-card weather-panel h-100">
+          <div class="current-top"><span class="condition-pill" id="conditionPill">CURRENT WEATHER</span><span class="current-date" id="currentDate"></span></div>
+          <div class="current-main">
+            <div><div class="temperature"><span id="temperature">—</span><sup>°C</sup></div><div class="feels-like">Feels like <span id="feelsLike">—</span>°C</div></div>
+            <img id="currentIcon" class="current-icon" alt="Current weather icon">
+          </div>
+          <h3 id="description" class="weather-description">—</h3>
+          <div class="sun-row">
+            <div><i class="bi bi-sunrise"></i><span>Sunrise</span><strong id="sunrise">—</strong></div>
+            <div><i class="bi bi-sunset"></i><span>Sunset</span><strong id="sunset">—</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="details-grid">
+          <div class="detail-card"><div class="detail-icon"><i class="bi bi-droplet-half"></i></div><span>Humidity</span><strong id="humidity">—</strong><small>Relative humidity</small></div>
+          <div class="detail-card"><div class="detail-icon"><i class="bi bi-wind"></i></div><span>Wind</span><strong id="wind">—</strong><small id="windDirection">—</small></div>
+          <div class="detail-card"><div class="detail-icon"><i class="bi bi-speedometer2"></i></div><span>Pressure</span><strong id="pressure">—</strong><small>Atmospheric pressure</small></div>
+          <div class="detail-card"><div class="detail-icon"><i class="bi bi-eye"></i></div><span>Visibility</span><strong id="visibility">—</strong><small>Horizontal visibility</small></div>
+          <div class="detail-card"><div class="detail-icon"><i class="bi bi-clouds"></i></div><span>Cloud cover</span><strong id="clouds">—</strong><small>Cloudiness</small></div>
+          <div class="detail-card"><div class="detail-icon"><i class="bi bi-thermometer-half"></i></div><span>Feels like</span><strong id="feelsDetail">—</strong><small>Perceived temperature</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="forecast-section">
+      <div class="section-heading compact-heading"><div><div class="eyebrow muted-eyebrow">THE NEXT 24 HOURS</div><h2>Hourly forecast</h2></div><span class="subtle-tag">3-hour intervals</span></div>
+      <div id="hourlyForecast" class="hourly-track"></div>
+    </div>
+
+    <div class="forecast-section">
+      <div class="section-heading compact-heading"><div><div class="eyebrow muted-eyebrow">PLAN AHEAD</div><h2>5-day forecast</h2></div></div>
+      <div id="dailyForecast" class="daily-grid"></div>
+    </div>
+  </div>
+
+  <div id="welcomeState" class="welcome-state">
+    <div class="welcome-icon"><i class="bi bi-cloud-sun"></i></div>
+    <h2>Find your weather</h2>
+    <p>Search for a city or use your current location to see live conditions, hourly changes and the five-day outlook.</p>
+    <div class="quick-cities">
+      <button type="button" data-city="Hyderabad">Hyderabad</button>
+      <button type="button" data-city="London">London</button>
+      <button type="button" data-city="Tokyo">Tokyo</button>
+      <button type="button" data-city="New York">New York</button>
+    </div>
+  </div>
+
+  <div class="below-grid">
+    <div class="list-panel">
+      <div class="list-heading"><div><div class="eyebrow muted-eyebrow">YOUR SHORTLIST</div><h3>Favorite cities</h3></div><i class="bi bi-heart"></i></div>
+      <div id="favoriteCities" class="city-chip-list">
+        {% for city in favorites %}<button class="city-chip" data-city="{{ city.city_name }}">{{ city.city_name }} <span>{{ city.country_code }}</span></button>{% empty %}<p class="empty-note">Save a city to find it here quickly.</p>{% endfor %}
+      </div>
+    </div>
+    <div class="list-panel">
+      <div class="list-heading"><div><div class="eyebrow muted-eyebrow">PICK UP WHERE YOU LEFT OFF</div><h3>Recent searches</h3></div><i class="bi bi-clock-history"></i></div>
+      <div id="recentCities" class="city-chip-list">
+        {% for city in recent %}<button class="city-chip" data-city="{{ city.city_name }}">{{ city.city_name }} <span>{{ city.country_code }}</span></button>{% empty %}<p class="empty-note">Your recent searches will appear here.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

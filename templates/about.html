@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}About | Smart Weather{% endblock %}
+{% block content %}
+<section class="about-hero"><div class="container"><div class="eyebrow">ABOUT THE PROJECT</div><h1>Weather insights,<br><span>made simple.</span></h1><p>Smart Weather Forecast is a responsive Django application that brings current conditions and forecast data into one clean dashboard.</p></div></section>
+<section class="container about-content">
+  <div class="row g-4">
+    <div class="col-md-4"><div class="about-card"><i class="bi bi-globe2"></i><h3>Worldwide search</h3><p>Look up cities around the world with location suggestions.</p></div></div>
+    <div class="col-md-4"><div class="about-card"><i class="bi bi-calendar-week"></i><h3>Plan ahead</h3><p>Review upcoming hourly intervals and a five-day outlook.</p></div></div>
+    <div class="col-md-4"><div class="about-card"><i class="bi bi-shield-check"></i><h3>Thoughtful design</h3><p>API credentials stay on the server and are loaded from environment settings.</p></div></div>
+  </div>
+  <div class="about-note"><h3>Data source</h3><p>Weather information is retrieved from OpenWeatherMap. A valid API key and an internet connection are required for live data. Forecast intervals depend on the OpenWeatherMap 5-day / 3-hour forecast endpoint.</p></div>
+</section>
+{% endblock %}
